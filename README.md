@@ -2,7 +2,7 @@
 
 NestJS 的 Swagger UI 增强工具.同时支持 Express 和 Fastify 两种主流 HTTP 适配器. 感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的webui.
 
-[![NPM version](https://img.shields.io/npm/v/doc4nest?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/nestjs-knife4j-plus?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
+[![NPM version](https://img.shields.io/npm/v/doc4nest?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
 ## 📦 Installation
 
@@ -40,8 +40,6 @@ async function bootstrap() {
     .addTag('cats')
     .build()
   const document = SwaggerModule.createDocument(app, options)
-  // 如果想自定义访问路径前缀，需要在 Swagger 配置中开启全局前缀（useGlobalPrefix:true）同时 Doc4Nestjs 也需要配置全局前缀(Doc4Nestjs第三个参数为前缀)
-  // app.setGlobalPrefix('customerPrefix')
   SwaggerModule.setup('api', app, document)
 
   Doc4Nestjs(app, [
@@ -56,12 +54,9 @@ async function bootstrap() {
 
 启动后访问 [http://127.0.0.1:3000/doc.html](http://127.0.0.1:3000/doc.html)
 
-如果设置了全局前缀 `customerPrefix`, 则在 Doc4Nestjs UI 中访问路径为 `/customerPrefix/doc.html`
-
 ### UI预览图
 
 ![Preview](./images/2.png)
 ![Preview](./images/1.png)
 ![Preview](./images/3.png)
 ![Preview](./images/4.png)
-

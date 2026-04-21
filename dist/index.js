@@ -2,11 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Doc4Nestjs = Doc4Nestjs;
 const node_path_1 = require("node:path");
-async function Doc4Nestjs(app, services, prefix = '/') {
-    const trimmedPrefix = prefix.trim();
-    const prefixStr = trimmedPrefix.startsWith('/') ? trimmedPrefix : '/' + trimmedPrefix;
-    const normalizedPrefix = prefixStr.endsWith('/') ? prefixStr : prefixStr + '/';
-    const servicePath = normalizedPrefix + 'doc4nestjs/config';
+async function Doc4Nestjs(app, services) {
+    const servicePath = '/doc4nestjs/config';
     const httpAdapter = app.getHttpAdapter().getType();
     const instance = app.getHttpAdapter().getInstance();
     if (!['express', 'fastify'].includes(httpAdapter)) {
@@ -15,7 +12,7 @@ async function Doc4Nestjs(app, services, prefix = '/') {
     if (httpAdapter === 'express') {
         try {
             const expressStatic = await Promise.resolve().then(() => require('express')).then((mod) => mod.static);
-            app.use(prefixStr, expressStatic((0, node_path_1.resolve)(__dirname, '../ui/')));
+            app.use('/', expressStatic((0, node_path_1.resolve)(__dirname, '../ui/')));
             app.use(servicePath, (_, res) => {
                 res.send({ urls: services });
             });
@@ -29,7 +26,7 @@ async function Doc4Nestjs(app, services, prefix = '/') {
         const fastifyStatic = await Promise.resolve().then(() => require('@fastify/static')).then((mod) => mod.default);
         instance.register(fastifyStatic, {
             root: (0, node_path_1.join)(__dirname, '../ui'),
-            prefix: prefixStr,
+            prefix: '/',
             decorateReply: false,
         });
         instance.get(servicePath, (_, repl) => {

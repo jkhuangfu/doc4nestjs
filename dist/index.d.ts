@@ -16,7 +16,6 @@ export interface Service {
  *
  * @param app - NestFactory.create() 创建的应用实例 (支持 Express / Fastify)
  * @param services - Doc4Nestjs 多服务配置数组，每项需实现 {@link Service} 接口
- * @param prefix - Doc4Nestjs 访问UI 路径前缀，默认 '/'，可自定义路径前缀
  * @example
  * ```typescript
  * // in main.ts
@@ -32,19 +31,15 @@ export interface Service {
  *     .setDescription("API接口文档")
  *     .build();
  *   const document = SwaggerModule.createDocument(app, config);
- *   // 如果想同步使用全局前缀，需要在 Swagger 配置中开启全局前缀（useGlobalPrefix:true）同时 Doc4Nestjs 也需要配置全局前缀
- *   // 服务启动文件中配置app.setGlobalPrefix("customerPrefix");
- *
- *   SwaggerModule.setup("api", app, document, { useGlobalPrefix:true });
  *   await Doc4Nestjs(app, [
  *     {
  *       name: '用户服务',
  *       url: '/api-json'
  *     }
- *   ],'customPrefix');
+ *   ]);
  *   await app.listen(3000);
  * }
  * bootstrap();
  * ```
  */
-export declare function Doc4Nestjs(app: INestApplication, services: Service[], prefix?: string): Promise<void>;
+export declare function Doc4Nestjs(app: INestApplication, services: Service[]): Promise<void>;
