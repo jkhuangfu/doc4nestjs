@@ -2,7 +2,7 @@
 
 NestJS 的 Swagger UI 增强工具.同时支持 Express 和 Fastify 两种主流 HTTP 适配器. 感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的webui.
 
-[![NPM version](https://img.shields.io/npm/v/doc4nest?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
+[![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
 ## 📦 Installation
 
