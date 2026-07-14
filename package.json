@@ -1,6 +1,6 @@
 {
   "name": "doc4nestjs",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "NestJS apidocs for enhanced Swagger/OpenAPI documentation with support for both Express and Fastify adapters. Provides a powerful API documentation UI.",
   "main": "dist/index.js",
   "license": "MIT",
