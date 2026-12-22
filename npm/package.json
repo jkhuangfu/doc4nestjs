@@ -1,0 +1,61 @@
+{
+  "name": "doc4nestjs",
+  "version": "2.0.0-beta.1",
+  "description": "NestJS apidocs for enhanced Swagger/OpenAPI documentation with support for Express、Node and Fastify adapters. Provides a powerful API documentation UI.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "MIT",
+  "keywords": [
+    "nestjs",
+    "docs",
+    "swagger",
+    "openapi"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jkhuangfu/doc4nestjs.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build:ui": "node scripts/copy-ui.mjs",
+    "patch:ui": "node scripts/patch-ui-brand.mjs",
+    "build:js": "tsc -p tsconfig.js.json",
+    "build:dts": "tsc -p tsconfig.dts.json",
+    "build:server": "npm run build:js && npm run build:dts",
+    "build": "npm run build:ui && npm run patch:ui && npm run build:server",
+    "prepack": "npm run build:ui",
+    "typecheck": "tsc -p tsconfig.build.json"
+  },
+  "files": [
+    "/ui",
+    "/dist",
+    "/images"
+  ],
+  "peerDependencies": {
+    "@nestjs/common": "*",
+    "@fastify/static": "*",
+    "@nestjs/platform-node": "*",
+    "express": "*",
+    "fastify": "*"
+  },
+  "peerDependenciesMeta": {
+    "@fastify/static": {
+      "optional": true
+    },
+    "@nestjs/platform-node": {
+      "optional": true
+    },
+    "express": {
+      "optional": true
+    },
+    "fastify": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.0",
+    "typescript": "^5.8.3"
+  }
+}
