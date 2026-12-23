@@ -116,9 +116,8 @@ if [ ! -d "$UPSTREAM_DIR/.git" ]; then
     rm -rf "$UPSTREAM_DIR"
   fi
   # 只取最新一次提交（--squash 同步不需要上游完整历史），避免 subtree split 重放全部历史。
+  # 上游 Java 目录含超长路径，Windows 上不检出工作区即可。
   if ! git clone --progress --no-checkout --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
-        --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR" &&
-     ! git clone --progress --no-checkout --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
         "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
     echo "Hint: if GitHub is unreachable, try --source gitee." >&2
     exit 1
