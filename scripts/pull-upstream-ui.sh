@@ -114,7 +114,7 @@ if [ ! -d "$UPSTREAM_DIR/.git" ]; then
     rm -rf "$UPSTREAM_DIR"
   fi
   if ! git clone --progress "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
-    echo "Hint: if GitHub is unreachable, try --source gitee (or -Source gitee in PowerShell)." >&2
+    echo "Hint: if GitHub is unreachable, try --source gitee." >&2
     exit 1
   fi
 fi
