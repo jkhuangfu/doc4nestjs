@@ -98,8 +98,7 @@ try {
         Write-Host "[3/6] Splitting nextdoc4j-ui -> ui-only" -ForegroundColor Cyan
         Invoke-Git @('checkout', '--quiet', $UpstreamBranch)
         Invoke-Git @('branch', '-D', 'ui-only') 2>$null
-        Invoke-Git @('subtree', 'split', '--prefix=nextdoc4j-ui', '-b', 'ui-only')
-        $splitSha = (Invoke-Git @('rev-parse', 'ui-only')).Trim()
+        $splitSha = (Invoke-Git @('subtree', 'split', '--prefix=nextdoc4j-ui', '-b', 'ui-only') | Select-Object -Last 1).Trim()
         Write-Host "      ui-only = $splitSha" -ForegroundColor DarkGray
     }
     finally {
