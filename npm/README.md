@@ -1,10 +1,10 @@
 # doc4nestjs
 
-[![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
+[![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
 NestJS 的 Swagger UI 增强工具，支持 Express、Fastify 和 `@nestjs/platform-node`（NodeAdapter）适配器，提供功能强大的 API 文档界面。接入后访问 `/doc.html` 即可查看接口文档、浏览实体模型、在线调试接口、配置全局认证与参数，并导出离线文档。感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的 Web UI。
 
-> [English](./README.en.md)
+> [English](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/README.en.md)
 
 ## 📦 安装
 
@@ -153,11 +153,11 @@ await Doc4Nestjs(
 
 首页展示文档概览、接口指标和快速入口：
 
-![首页与接口指标](./images/1.png)
+![首页与接口指标](https://raw.githubusercontent.com/jkhuangfu/doc4nestjs/2.x/npm/images/1.png)
 
 接口详情页展示接口树、请求参数、响应结果与在线调试控制台：
 
-![接口详情与在线调试](./images/2.png)
+![接口详情与在线调试](https://raw.githubusercontent.com/jkhuangfu/doc4nestjs/2.x/npm/images/2.png)
 
 ## 📖 页面功能
 

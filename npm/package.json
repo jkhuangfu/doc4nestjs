@@ -13,7 +13,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jkhuangfu/doc4nestjs.git"
+    "url": "git+https://github.com/jkhuangfu/doc4nestjs.git",
+    "directory": "npm"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"

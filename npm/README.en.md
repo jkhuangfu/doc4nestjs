@@ -1,10 +1,10 @@
 # doc4nestjs
 
-[![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
+[![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
 Enhanced Swagger UI for NestJS, supporting Express, Fastify and `@nestjs/platform-node` (NodeAdapter) adapters. It provides a powerful API documentation UI. Thanks to [@NextDoc4j](https://github.com/NextDoc4j) for the open-source Web UI.
 
-> [中文](./README.md)
+> [中文](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/README.md)
 
 ## 📦 Installation
 
@@ -153,11 +153,11 @@ Use the left sidebar to switch between all operations, tag groups and individual
 
 The home page shows document metadata, API metrics and quick actions:
 
-![Home page and API metrics](./images/1.png)
+![Home page and API metrics](https://raw.githubusercontent.com/jkhuangfu/doc4nestjs/2.x/npm/images/1.png)
 
 The operation page shows the navigation tree, request parameters, live response and debug console:
 
-![Operation details and live debugging](./images/2.png)
+![Operation details and live debugging](https://raw.githubusercontent.com/jkhuangfu/doc4nestjs/2.x/npm/images/2.png)
 
 ## 📖 UI Features
 
