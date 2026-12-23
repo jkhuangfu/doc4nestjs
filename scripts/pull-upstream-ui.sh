@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sync NextDoc4j/nextdoc4j's nextdoc4j-ui directory into web/ via git subtree.
+# Sync NextDoc4j/nextdoc4j's nextdoc4j-ui directory into web/ by replacing the local directory.
+# Only web/.env.development is preserved; all other local web/ files match upstream exactly.
 #
 # Usage:
 #   bash ./scripts/pull-upstream-ui.sh
 #   bash ./scripts/pull-upstream-ui.sh --source gitee
-#   bash ./scripts/pull-upstream-ui.sh --skip-check
 #   UPSTREAM_DIR=/tmp/nd4j-upstream bash ./scripts/pull-upstream-ui.sh
 #
 # Cross-platform: macOS / Linux / Windows Git Bash / MSYS2 / Cygwin.
@@ -16,21 +16,19 @@ UPSTREAM_URL="${UPSTREAM_URL:-}"
 UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-master}"
 UPSTREAM_DIR="${UPSTREAM_DIR:-}"
 AUTO_CLEAN_CACHE=1
-SKIP_CHECK=0
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --skip-check) SKIP_CHECK=1 ;;
     --source) UPSTREAM_SOURCE="${2:-}"; shift ;;
     --source=*) UPSTREAM_SOURCE="${1#--source=}" ;;
     --github) UPSTREAM_SOURCE=github ;;
     --gitee) UPSTREAM_SOURCE=gitee ;;
     -h|--help)
       printf '%s\n' \
-        "Sync NextDoc4j/nextdoc4j's nextdoc4j-ui directory into web/ via git subtree." \
+        "Sync NextDoc4j/nextdoc4j's nextdoc4j-ui directory into web/ by replacing the local directory (only web/.env.development is preserved)." \
         '' \
         'Usage:' \
-        '  bash ./scripts/pull-upstream-ui.sh [--source github|gitee] [--skip-check]' \
+        '  bash ./scripts/pull-upstream-ui.sh [--source github|gitee]' \
         '  UPSTREAM_DIR=/tmp/nd4j-upstream bash ./scripts/pull-upstream-ui.sh' \
         '' \
         'Cross-platform: macOS / Linux / Windows Git Bash / MSYS2 / Cygwin.'
@@ -96,13 +94,14 @@ fi
 
 env_backup="web/.env.development"
 backup_file="$repo_root/.git/doc4nestjs-env-development.bak"
+tmp_web=""
 
 cleanup() {
   if [ -f "$backup_file" ]; then
-    if [ -f "$env_backup" ]; then
-      cp -f "$backup_file" "$env_backup"
-    fi
     rm -f "$backup_file"
+  fi
+  if [ -n "$tmp_web" ] && [ -d "$tmp_web" ]; then
+    rm -rf "$tmp_web"
   fi
   if [ "$AUTO_CLEAN_CACHE" -eq 1 ] && [ -d "$UPSTREAM_DIR" ]; then
     rm -rf "$UPSTREAM_DIR"
@@ -110,13 +109,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "[1/6] Preparing upstream cache: $UPSTREAM_DIR"
+echo "[1/5] Preparing upstream cache: $UPSTREAM_DIR"
 if [ ! -d "$UPSTREAM_DIR/.git" ]; then
   if [ -e "$UPSTREAM_DIR" ]; then
     rm -rf "$UPSTREAM_DIR"
   fi
-  # 只取最新一次提交（--squash 同步不需要上游完整历史），避免 subtree split 重放全部历史。
-  # 上游 Java 目录含超长路径，Windows 上不检出工作区即可。
+  # 只取最新一次提交（subtree split 不需要上游完整历史），避免重放全部历史。
   if ! git clone --progress --no-checkout --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
         "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
     echo "Hint: if GitHub is unreachable, try --source gitee." >&2
@@ -126,38 +124,42 @@ fi
 
 (
   cd "$UPSTREAM_DIR"
-  echo "[2/6] Updating upstream $UPSTREAM_BRANCH"
+  echo "[2/5] Updating upstream $UPSTREAM_BRANCH"
   git fetch --quiet origin "$UPSTREAM_BRANCH"
   git checkout --quiet -B "$UPSTREAM_BRANCH" "origin/$UPSTREAM_BRANCH"
   git pull --quiet --ff-only origin "$UPSTREAM_BRANCH"
 
-  echo "[3/6] Splitting nextdoc4j-ui -> ui-only"
+  echo "[3/5] Splitting nextdoc4j-ui -> ui-only"
   git checkout --quiet "$UPSTREAM_BRANCH"
   git branch -D ui-only >/dev/null 2>&1 || true
   git subtree split --prefix=nextdoc4j-ui -b ui-only
-  split_sha="$(git rev-parse ui-only)"
-  echo "      ui-only = $split_sha"
 )
+split_sha="$(git -C "$UPSTREAM_DIR" rev-parse ui-only)"
+echo "      ui-only = $split_sha"
 
-echo "[4/6] Backing up local web/.env.development"
+echo "[4/5] Backing up local web/.env.development"
 if [ -f "$env_backup" ]; then
   cp -f "$env_backup" "$backup_file"
 fi
 
-echo "[5/6] git subtree pull --prefix=web --squash"
-git subtree pull --prefix=web "$UPSTREAM_DIR" ui-only --squash
+echo "[5/5] Replacing web/ with upstream nextdoc4j-ui (preserving only .env.development)"
+tmp_web="$(mktemp -d "$repo_root/.git/nd4j-web.XXXXXX")"
+git -C "$UPSTREAM_DIR" archive "$split_sha" | tar -x -C "$tmp_web"
+# 只保留本地备份的 .env.development；上游若带该文件也一并移除。
+rm -f -- "$tmp_web/.env.development"
+if [ -f "$backup_file" ]; then
+  cp -f "$backup_file" "$tmp_web/.env.development"
+fi
+# 直接删除替换整个 web/ 目录（含 node_modules、残留文件与空目录）。
+rm -rf web
+mv "$tmp_web" web
+tmp_web=""
 
 cleanup
 trap - EXIT
 
-if [ "$SKIP_CHECK" -eq 0 ]; then
-  echo "[6/6] pnpm install + pnpm check"
-  pnpm install
-  pnpm check
-else
-  echo "[6/6] Skipped pnpm check"
-fi
-
+echo "*********************************"
 echo "*********************************"
 echo "同步上游 NextDoc4j UI 到 web/ 成功"
+echo "*********************************"
 echo "*********************************"
