@@ -61,11 +61,7 @@ export GIT_HTTP_LOW_SPEED_TIME=30
 
 case "$(uname -s 2>/dev/null || echo unknown)" in
   MINGW*|MSYS*|CYGWIN*)
-    if command -v cygpath >/dev/null 2>&1; then
-      repo_root="$(cd "$(cygpath -u "$(git rev-parse --show-toplevel)")" && pwd)"
-    else
-      repo_root="$(cd "$(git rev-parse --show-toplevel)" && pwd)"
-    fi
+    repo_root="$(cd "$(git rev-parse --show-toplevel)" && pwd)"
     ;;
   *)
     script_dir="${BASH_SOURCE[0]%/*}"
@@ -120,9 +116,9 @@ if [ ! -d "$UPSTREAM_DIR/.git" ]; then
     rm -rf "$UPSTREAM_DIR"
   fi
   # 只取最新一次提交（--squash 同步不需要上游完整历史），避免 subtree split 重放全部历史。
-  if ! git clone --progress --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
+  if ! git clone --progress --no-checkout --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
         --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR" &&
-     ! git clone --progress --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
+     ! git clone --progress --no-checkout --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
         "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
     echo "Hint: if GitHub is unreachable, try --source gitee." >&2
     exit 1
