@@ -17,10 +17,18 @@ pnpm build     # 构建前端、复制到 npm/ui 并编译插件
 
 ### 同步上游 UI
 
-`web/` 通过 `git subtree` 同步 [`NextDoc4j/nextdoc4j`](https://github.com/NextDoc4j/nextdoc4j) `master` 分支的 `nextdoc4j-ui` 目录。先保证工作区干净，再执行：
+`web/` 通过 `git subtree` 同步 [`NextDoc4j/nextdoc4j`](https://github.com/NextDoc4j/nextdoc4j) `master` 分支的 `nextdoc4j-ui` 目录。先保证工作区干净，再按网络选择源执行：
 
 ```bash
-bash ./scripts/pull-upstream-ui.sh
+bash ./scripts/pull-upstream-ui.sh --source github   # 默认
+bash ./scripts/pull-upstream-ui.sh --source gitee    # GitHub 不通时用 Gitee 镜像
+```
+
+Windows PowerShell：
+
+```powershell
+pwsh ./scripts/pull-upstream-ui.ps1                 # 默认 github
+pwsh ./scripts/pull-upstream-ui.ps1 -Source gitee   # GitHub 不通时用 Gitee 镜像
 ```
 
 跳过检查加 `--skip-check` / `-SkipCheck`；自定义上游地址、分支、缓存目录用 `UPSTREAM_URL`、`UPSTREAM_BRANCH`、`UPSTREAM_DIR` 或对应 `-UpstreamUrl`、`-UpstreamBranch`、`-UpstreamDir` 参数。

@@ -2,40 +2,61 @@
 # Sync NextDoc4j/nextdoc4j's nextdoc4j-ui directory into web/ via git subtree.
 #
 # Usage:
-#   ./scripts/pull-upstream-ui.sh
-#   ./scripts/pull-upstream-ui.sh --skip-check
-#   UPSTREAM_DIR=/tmp/nd4j-upstream ./scripts/pull-upstream-ui.sh
+#   bash ./scripts/pull-upstream-ui.sh
+#   bash ./scripts/pull-upstream-ui.sh --source gitee
+#   bash ./scripts/pull-upstream-ui.sh --skip-check
+#   UPSTREAM_DIR=/tmp/nd4j-upstream bash ./scripts/pull-upstream-ui.sh
 #
 # Cross-platform: macOS / Linux / Windows Git Bash / MSYS2 / Cygwin.
 
 set -euo pipefail
 
-UPSTREAM_URL="${UPSTREAM_URL:-https://github.com/NextDoc4j/nextdoc4j.git}"
+UPSTREAM_SOURCE="${UPSTREAM_SOURCE:-github}"
+UPSTREAM_URL="${UPSTREAM_URL:-}"
 UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-master}"
 UPSTREAM_DIR="${UPSTREAM_DIR:-}"
 SKIP_CHECK=0
 
-for arg in "$@"; do
-  case "$arg" in
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --skip-check) SKIP_CHECK=1 ;;
+    --source) UPSTREAM_SOURCE="${2:-}"; shift ;;
+    --source=*) UPSTREAM_SOURCE="${1#--source=}" ;;
+    --github) UPSTREAM_SOURCE=github ;;
+    --gitee) UPSTREAM_SOURCE=gitee ;;
     -h|--help)
       printf '%s\n' \
         "Sync NextDoc4j/nextdoc4j's nextdoc4j-ui directory into web/ via git subtree." \
         '' \
         'Usage:' \
-        '  ./scripts/pull-upstream-ui.sh' \
-        '  ./scripts/pull-upstream-ui.sh --skip-check' \
-        '  UPSTREAM_DIR=/tmp/nd4j-upstream ./scripts/pull-upstream-ui.sh' \
+        '  bash ./scripts/pull-upstream-ui.sh [--source github|gitee] [--skip-check]' \
+        '  UPSTREAM_DIR=/tmp/nd4j-upstream bash ./scripts/pull-upstream-ui.sh' \
         '' \
         'Cross-platform: macOS / Linux / Windows Git Bash / MSYS2 / Cygwin.'
       exit 0
       ;;
     *)
-      echo "Unknown argument: $arg" >&2
+      echo "Unknown argument: $1" >&2
       exit 1
       ;;
   esac
+  shift
 done
+
+case "$UPSTREAM_SOURCE" in
+  github) default_url="https://github.com/NextDoc4j/nextdoc4j.git" ;;
+  gitee) default_url="https://gitee.com/nextdoc4j/nextdoc4j.git" ;;
+  *)
+    echo "Error: unknown upstream source '$UPSTREAM_SOURCE' (expected github or gitee)" >&2
+    exit 1
+    ;;
+esac
+UPSTREAM_URL="${UPSTREAM_URL:-$default_url}"
+
+# Avoid hanging indefinitely on a stalled network connection.
+export GIT_TERMINAL_PROMPT=0
+export GIT_HTTP_LOW_SPEED_LIMIT=1000
+export GIT_HTTP_LOW_SPEED_TIME=30
 
 case "$(uname -s 2>/dev/null || echo unknown)" in
   MINGW*|MSYS*|CYGWIN*)
@@ -56,7 +77,11 @@ esac
 cd "$repo_root"
 
 if [ -z "$UPSTREAM_DIR" ]; then
-  UPSTREAM_DIR="$repo_root/.git/nd4j-upstream"
+  cache_suffix=""
+  if [ "$UPSTREAM_SOURCE" = "gitee" ]; then
+    cache_suffix="-gitee"
+  fi
+  UPSTREAM_DIR="$repo_root/.git/nd4j-upstream$cache_suffix"
 fi
 
 if [ ! -d .git ]; then
@@ -72,9 +97,6 @@ fi
 
 env_backup="web/.env.development"
 backup_file="$repo_root/.git/doc4nestjs-env-development.bak"
-if [ -z "${UPSTREAM_DIR:-}" ] || [ "$UPSTREAM_DIR" = "${TMPDIR:-/tmp}/nd4j-upstream" ]; then
-  UPSTREAM_DIR="$repo_root/.git/nd4j-upstream"
-fi
 
 cleanup() {
   if [ -f "$backup_file" ]; then
@@ -91,7 +113,10 @@ if [ ! -d "$UPSTREAM_DIR/.git" ]; then
   if [ -e "$UPSTREAM_DIR" ]; then
     rm -rf "$UPSTREAM_DIR"
   fi
-  git clone --quiet "$UPSTREAM_URL" "$UPSTREAM_DIR"
+  if ! git clone --progress "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
+    echo "Hint: if GitHub is unreachable, try --source gitee (or -Source gitee in PowerShell)." >&2
+    exit 1
+  fi
 fi
 
 (
