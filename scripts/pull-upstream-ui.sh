@@ -159,8 +159,7 @@ else
   echo "[6/6] Skipped pnpm check"
 fi
 
-echo ""
-echo "Sync finished. Review changes and commit:"
-echo "  git status --short"
-echo "  git add -A"
-echo '  git commit -m "chore: 同步上游 NextDoc4j UI"'
+echo "*********************************"
+echo "同步上游 NextDoc4j UI 到 web/ 成功"
+echo "*********************************"
+
