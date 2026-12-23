@@ -1,0 +1,52 @@
+name: Sync Upstream UI
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # 每天 10:00 Asia/Shanghai
+  workflow_dispatch:
+
+concurrency:
+  group: sync-upstream-ui
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 2.x
+        uses: actions/checkout@v4
+        with:
+          ref: 2.x
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Pull upstream UI
+        id: sync
+        run: |
+          set +e
+          bash ./scripts/pull-upstream-ui.sh --source github --skip-check > /tmp/sync.log 2>&1
+          status=$?
+          cat /tmp/sync.log
+          if [ "$status" -ne 0 ] && grep -q 'Subtree is already at commit' /tmp/sync.log; then
+            echo "Upstream UI is already up to date."
+            exit 0
+          fi
+          exit "$status"
+
+      - name: Commit and push
+        if: steps.sync.outcome == 'success'
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore: 同步上游 NextDoc4j UI"
+            git push origin HEAD:2.x
+          else
+            echo "No upstream UI changes."
+          fi

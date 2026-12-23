@@ -23,3 +23,5 @@ bash ./scripts/pull-upstream-ui.sh --source gitee    # GitHub 不通时用 Gitee
 ```
 
 同步结束后脚本会自动删除默认的上游临时缓存；加 `--skip-check` 可跳过 `pnpm install` 与 `pnpm check`。需要保留缓存或自定义上游地址、分支时，可用 `UPSTREAM_URL`、`UPSTREAM_BRANCH`、`UPSTREAM_DIR` 覆盖。
+
+GitHub Actions 已配置每天 10:00（Asia/Shanghai）自动同步 `2.x` 分支（[`.github/workflows/sync-upstream-ui.yml`](.github/workflows/sync-upstream-ui.yml)），也可在 Actions 页面手动触发。
