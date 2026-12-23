@@ -197,6 +197,28 @@ origin  https://github.com/jkhuangfu/doc4nestjs.git
 git push origin 2.x
 ```
 
+### 同步上游 NextDoc4j UI
+
+`web/` 通过 `git subtree` 关联 [`NextDoc4j/nextdoc4j`](https://github.com/NextDoc4j/nextdoc4j) 仓库 `master` 分支的 `nextdoc4j-ui` 目录（split 分支 `ui-only`）。后续同步在仓库根目录执行：
+
+```powershell
+pwsh ./scripts/pull-upstream-ui.ps1
+```
+
+脚本会自动更新上游缓存、split 出 `ui-only`、执行 `git subtree pull --prefix=web --squash`，并在合并期间备份/恢复本地 `web/.env.development`，最后运行 `pnpm install` 与 `pnpm check`。若只需同步不检查，加 `-SkipCheck`：
+
+```powershell
+pwsh ./scripts/pull-upstream-ui.ps1 -SkipCheck
+```
+
+同步完成后检查变更并提交：
+
+```bash
+git status --short
+git add -A
+git commit -m "chore: 同步上游 NextDoc4j UI"
+```
+
 ## 许可证
 
 [MIT](npm/LICENSE)
