@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
-NestJS 的 Swagger UI 增强工具，支持 Express、Fastify 和 `@nestjs/platform-node`（NodeAdapter）适配器，提供功能强大的 API 文档界面。接入后访问 `/doc.html` 即可查看接口文档、浏览实体模型、在线调试接口、配置全局认证与参数，并导出离线文档。感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的 Web UI。
+NestJS 的 Swagger UI 增强工具，支持 Express、Fastify 和 @nestjs/platform-node（NodeAdapter）适配器，提供功能强大的 API 文档界面。接入后访问 `/doc.html` 即可查看接口文档、浏览实体模型、在线调试接口、配置全局认证与参数，并导出离线文档。感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的 Web UI。
 
 > [English](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/README.en.md)
 
@@ -23,10 +23,10 @@ npm install @nestjs/platform-node
 
 不同适配器需要的额外依赖如下：
 
-| 适配器 | 额外依赖 |
-| --- | --- |
-| Express | `express` |
-| Fastify | `@fastify/static` |
+| 适配器                                 | 额外依赖                |
+| -------------------------------------- | ----------------------- |
+| Express                                | `express`               |
+| Fastify                                | `@fastify/static`       |
 | `@nestjs/platform-node`（NodeAdapter） | `@nestjs/platform-node` |
 
 使用 Fastify 时，请确保 `@fastify/static` 与 Fastify 版本匹配：
@@ -50,24 +50,25 @@ Doc4Nestjs(app, services, prefix?, options?)
 - **第 1 个参数 `app`**：NestJS 应用实例，即 `NestFactory.create()` 返回的 `app`，需支持 Express、Fastify 或 `@nestjs/platform-node` 适配器。
 - **第 2 个参数 `services`**：文档服务列表（非空数组）。每项包含：
 
-| 字段 | 用途 |
-| --- | --- |
-| `name` | 分组显示名称 |
+| 字段       | 用途                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `name`     | 分组显示名称                                                                 |
 | `document` | OpenAPI 文档对象或返回文档的函数，可由 `SwaggerModule.createDocument()` 生成 |
-| `url` | 文档访问路径，建议以 `/` 开头，例如 `/api-json`；同时作为分组路由片段 |
+| `url`      | 文档访问路径，建议以 `/` 开头，例如 `/api-json`；同时作为分组路由片段        |
 
 第一项为主文档，所有项都会出现在分组列表中。`document` 和 `url` 至少提供其一；若需分组切换，建议同时提供 `url`。
 
 - **第 3 个参数 `prefix`（可选）**：UI 的挂载路径，默认 `/`。首尾的 `/` 会自动补齐。
 
   > 插件直接注册到底层 HTTP 适配器，不会自动继承 `app.setGlobalPrefix()` 的全局前缀。因此当应用设置了 `app.setGlobalPrefix("t")` 时，这里应传同一个值 `/t`，使 UI（`/t/doc.html`）与全局前缀保持一致。
+
 - **第 4 个参数 `options`（可选）**：UI 与文档扩展配置，常用字段如下：
 
-| 字段 | 用途 |
-| --- | --- |
-| `title` | 浏览器标签页标题 |
-| `brand` | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚” |
-| `extensions` | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档 |
+| 字段           | 用途                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `title`        | 浏览器标签页标题                                                                     |
+| `brand`        | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚”                                      |
+| `extensions`   | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档            |
 | `globalPrefix` | NestJS 全局前缀，默认自动读取 `app.setGlobalPrefix()` 的值；自动读取失败时可手动指定 |
 
 若第三个参数已设为全局前缀值（如 `/t`），插件会自动读取该前缀：拉取文档时补上前缀，并剥离文档 paths 中的前缀，避免在线调试请求重复拼接（如 `/t/t/xxx`）。只有自动读取失败时才需要显式传 `options.globalPrefix`。
@@ -92,11 +93,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config)
 
-  await Doc4Nestjs(
-    app,
-    [{ name: 'Cats API', document, url: '/cats' }],
-    '/',
-  )
+  await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/')
 
   await app.listen(3000)
 }
@@ -221,19 +218,14 @@ await Doc4Nestjs(app, services, '/', {
 通过 `brand` 配置页面标题、Logo 和页脚文本：
 
 ```ts
-await Doc4Nestjs(
-  app,
-  [{ name: 'Cats API', document, url: '/cats' }],
-  '/',
-  {
-    title: 'API 文档',
-    brand: {
-      title: 'Cats API',
-      logo: '/logo.png',
-      footerText: 'Copyright © 2027 [版权所有](https://example.com)',
-    },
+await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
+  title: 'API 文档',
+  brand: {
+    title: 'Cats API',
+    logo: '/logo.png',
+    footerText: 'Copyright © 2027 [版权所有](https://example.com)',
   },
-)
+})
 ```
 
 - `title`：浏览器标签页标题。

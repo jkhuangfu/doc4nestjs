@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
-Enhanced Swagger UI for NestJS, supporting Express, Fastify and `@nestjs/platform-node` (NodeAdapter) adapters. It provides a powerful API documentation UI. Thanks to [@NextDoc4j](https://github.com/NextDoc4j) for the open-source Web UI.
+Enhanced Swagger UI for NestJS, supporting Express, Fastify and @nestjs/platform-node (NodeAdapter) adapters. It provides a powerful API documentation UI. Thanks to [@NextDoc4j](https://github.com/NextDoc4j) for the open-source Web UI.
 
 > [中文](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/README.md)
 
@@ -23,10 +23,10 @@ npm install @nestjs/platform-node
 
 Additional dependencies for each adapter:
 
-| Adapter | Additional dependency |
-| --- | --- |
-| Express | `express` |
-| Fastify | `@fastify/static` |
+| Adapter                               | Additional dependency   |
+| ------------------------------------- | ----------------------- |
+| Express                               | `express`               |
+| Fastify                               | `@fastify/static`       |
 | `@nestjs/platform-node` (NodeAdapter) | `@nestjs/platform-node` |
 
 When using Fastify, make sure `@fastify/static` matches the Fastify version:
@@ -50,24 +50,25 @@ Doc4Nestjs(app, services, prefix?, options?)
 - **1st parameter `app`**: the NestJS application instance returned by `NestFactory.create()`, using the Express, Fastify or `@nestjs/platform-node` adapter.
 - **2nd parameter `services`**: a non-empty list of document services. Each item contains:
 
-| Field | Purpose |
-| --- | --- |
-| `name` | Group display name |
-| `document` | OpenAPI document object or a factory returning one, typically from `SwaggerModule.createDocument()` |
-| `url` | Document access path, preferably root-relative such as `/api-json`; also used as the group route segment |
+| Field      | Purpose                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `name`     | Group display name                                                                                       |
+| `document` | OpenAPI document object or a factory returning one, typically from `SwaggerModule.createDocument()`      |
+| `url`      | Document access path, preferably root-relative such as `/api-json`; also used as the group route segment |
 
 The first item is the main document; all items appear in the group list. Provide at least one of `document` or `url`; include `url` when group switching is needed.
 
 - **3rd parameter `prefix` (optional)**: the UI mount path, default `/`. Leading and trailing `/` are added automatically.
 
   > The plugin registers routes directly on the underlying HTTP adapter and does not inherit the NestJS global prefix automatically. Therefore, when the app uses `app.setGlobalPrefix("t")`, pass the same value `/t` here so the UI (`/t/doc.html`) stays aligned with the global prefix.
+
 - **4th parameter `options` (optional)**: UI and document extension settings. Common fields:
 
-| Field | Purpose |
-| --- | --- |
-| `title` | Browser tab title |
-| `brand` | Displayed title, logo and footer text; see "Branding and footer" below |
-| `extensions` | Custom values injected into the OpenAPI `x-nextdoc4j` extension, such as `markdown` documents |
+| Field          | Purpose                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `title`        | Browser tab title                                                                                                  |
+| `brand`        | Displayed title, logo and footer text; see "Branding and footer" below                                             |
+| `extensions`   | Custom values injected into the OpenAPI `x-nextdoc4j` extension, such as `markdown` documents                      |
 | `globalPrefix` | NestJS global prefix; read automatically from `app.setGlobalPrefix()`. Set manually only when auto-detection fails |
 
 When the third parameter is set to the global prefix value (such as `/t`), the plugin reads the prefix automatically: it applies the prefix when fetching documents and strips it from document paths, preventing duplicated debug request paths such as `/t/t/xxx`. Pass `options.globalPrefix` only if auto-detection fails.
@@ -92,11 +93,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config)
 
-  await Doc4Nestjs(
-    app,
-    [{ name: 'Cats API', document, url: '/cats' }],
-    '/',
-  )
+  await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/')
 
   await app.listen(3000)
 }
@@ -219,19 +216,14 @@ The top-right settings panel controls theme, tab restoration, menu expansion, gr
 ## 🎨 Branding and footer
 
 ```ts
-await Doc4Nestjs(
-  app,
-  [{ name: 'Cats API', document, url: '/cats' }],
-  '/',
-  {
-    title: 'API Documentation',
-    brand: {
-      title: 'Cats API',
-      logo: '/logo.png',
-      footerText: 'Copyright © 2027 [All rights reserved](https://example.com)',
-    },
+await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
+  title: 'API Documentation',
+  brand: {
+    title: 'Cats API',
+    logo: '/logo.png',
+    footerText: 'Copyright © 2027 [All rights reserved](https://example.com)',
   },
-)
+})
 ```
 
 - `title`: browser tab title.
