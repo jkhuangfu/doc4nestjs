@@ -31,7 +31,7 @@ jobs:
         id: sync
         run: |
           set +e
-          bash ./scripts/pull-upstream-ui.sh --source github --skip-check > /tmp/sync.log 2>&1
+          bash ./scripts/pull-upstream-ui.sh --source github > /tmp/sync.log 2>&1
           status=$?
           cat /tmp/sync.log
           if [ "$status" -ne 0 ] && grep -q 'Subtree is already at commit' /tmp/sync.log; then
