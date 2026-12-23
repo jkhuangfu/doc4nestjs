@@ -1,202 +1,124 @@
-# doc4nestjs
+# nextdoc4j-ui 前端
 
-[![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](npm/LICENSE)
+[返回仓库总览](../README.md)
 
-NestJS 的 Swagger UI 增强工具，支持 Express、Fastify 和 `@nestjs/platform-node` 适配器，提供功能强大的 API 文档界面。
-
-本仓库是一个 pnpm workspace，包含两个包：
-
-| 目录 | 包名 | 说明 |
-| --- | --- | --- |
-| [`web/`](web/) | `nextdoc4j-ui-react` | React 前端源码，构建后作为 npm 包的内置 UI |
-| [`npm/`](npm/) | `doc4nestjs` | 发布到 npm 的 NestJS 插件 |
-
-普通使用者的安装与接入说明见 [`npm/README.md`](npm/README.md)。
-
-## 开发环境
-
-- Node.js 20.10+
-- pnpm 10.12.4（见根 [`package.json`](package.json) 的 `packageManager`）
-
-在仓库根目录安装依赖：
-
-```bash
-pnpm install
-```
+这里是 NextDoc4j 的 React 前端源码。它和 Java 后端一起发布：生产构建结果会同步到 `nextdoc4j/nextdoc4j-ui/src/main/resources`，由 Maven 打进后端制品并通过 `/doc.html` 提供服务。
 
 ## 目录结构
 
 ```text
-doc4nestjs/
-├── package.json              # workspace 根脚本
-├── pnpm-workspace.yaml       # 声明 web、npm 两个 workspace 包
-├── web/                      # React 前端源码与测试
-│   ├── src/                  # 页面、功能、组件、样式与工具
-│   ├── tests/                # Vitest 测试
-│   └── dist/                 # 前端构建产物（不提交）
-└── npm/                      # doc4nestjs npm 包
-    ├── src/                  # 插件 TypeScript 源码
-    ├── dist/                 # 编译产物
-    ├── scripts/              # UI 复制与品牌替换脚本
-    ├── images/               # README 示意图
-    ├── ui/                   # 内置 UI 构建产物（从 web/dist 复制）
-    └── README.md             # 使用者接入说明
+nextdoc4j-ui/
+├── package.json                 # pnpm 脚本、依赖和 Node 版本要求
+├── pnpm-lock.yaml               # 前端依赖锁定文件
+├── index.html                   # Vite 开发入口
+├── public/                      # 不参与源码导入的公共资源
+│   ├── fonts/                   # 字体资源
+│   └── licenses/                # 第三方资源许可证
+├── src/
+│   ├── main.tsx                 # React 启动入口
+│   ├── app.tsx                  # 应用根组件和路由入口
+│   ├── assets/                  # Logo、导出等源码资源
+│   ├── components/              # 跨功能复用的 UI 组件
+│   ├── features/                # 按业务能力拆分的页面和状态
+│   │   ├── aggregation/         # 多服务文档聚合
+│   │   ├── documentation/       # 文档阅读和刷新
+│   │   ├── export/               # OpenAPI、Markdown、PDF、Docx 导出
+│   │   ├── playground/           # 在线调试、工作流和请求执行
+│   │   ├── security/             # 认证和安全方案展示
+│   │   └── workspace/            # 工作区、标签和持久化
+│   ├── lib/                     # 浏览器存储、HTTP 和底层库封装
+│   ├── styles/                  # 全局样式和功能样式
+│   ├── types/                   # TypeScript 类型定义
+│   └── utils/                   # 与界面无关的通用工具
+├── tests/                       # Vitest 测试
+│   ├── components/              # 组件行为测试
+│   ├── features/                # 功能和状态测试
+│   ├── fixtures/                # 测试数据和模拟服务
+│   └── lib/                     # 底层工具测试
+├── scripts/
+│   ├── sync-backend-resources.mjs       # 构建产物同步到 Java 资源目录
+│   └── compatibility-fixture-server.mjs # 兼容性测试夹具服务
+├── vite.config.ts               # Vite、开发代理和构建配置
+├── vitest.config.ts             # 测试环境配置
+└── .env.*                       # 本地开发和生产环境变量
 ```
 
-## 常用命令
+## 环境要求和安装
 
-所有命令都在仓库根目录执行。
+- Node.js 20.10+
+- pnpm 9+
 
-### 安装依赖
+在仓库根目录执行：
 
 ```bash
-pnpm install
+pnpm --dir nextdoc4j-ui install
 ```
 
-### 开发前端
+## 开发、检查和测试
+
+启动前端开发服务器：
 
 ```bash
-pnpm dev
+pnpm --dir nextdoc4j-ui run dev
 ```
 
-启动 Vite 开发服务器，默认地址 <http://localhost:5777>。开发服务器的 `/api` 请求会按 [`web/.env.development`](web/.env.development) 代理到后端；默认单体后端为 `https://single-demo.nextdoc4j.top/`，网关后端为 `http://localhost:9000`。
-
-### 构建
+默认 Vite 地址是 `http://localhost:5777`。开发服务器的 `/api` 请求会代理到 `.env.development` 配置的后端地址；使用统一联调脚本时，代理会自动指向本地 Demo 或 IDEA 中已经运行的 Demo：
 
 ```bash
-# 构建前端 + npm 插件
-pnpm build
+# 单体：启动 UI + 单体服务
+pnpm --dir release run test-dev-single
 
-# 只构建前端到 web/dist
-pnpm build:web
-
-# 只构建 npm 插件（会先复制 web/dist 到 npm/ui）
-pnpm build:npm
-
-# 只复制 UI 到 npm/ui
-pnpm build:ui
-
-# 单独执行品牌替换
-pnpm patch:ui
+# 网关：启动 UI + 网关 + 微服务
+pnpm --dir release run test-dev-gateway
 ```
 
-`pnpm build:npm` 会依次执行：
+网关模式默认启动用户、系统、文件服务，也可以通过 `NEXTDOC4J_DEMO_GATEWAY_SERVICES=user,system` 指定服务列表。联调脚本会根据启动场景自动设置 Vite 代理，不需要修改 `.env.development`。
 
-1. `build:ui`：把 `web/dist` 复制到 `npm/ui`，若不存在则报错；
-2. `patch:ui`：将构建产物中的 `Nextdoc4j v` 替换为 `doc4nestjs v`；
-3. `build:server`：编译 `npm/src` 到 `npm/dist`，并生成 `.d.ts`。
-
-> 发布包必须包含 `npm/ui`，否则运行时会报 `NextDoc4j UI build not found`。
-
-### 检查与测试
+也可以用 Profile 选择 Spring Boot 3/4、单体/网关、WebMvc/WebFlux 组合，例如：
 
 ```bash
-# 前端 + 插件类型检查
-pnpm typecheck
-
-# 前端 ESLint
-pnpm lint
-
-# 前端 Vitest
-pnpm test
-
-# 前端完整检查：typecheck + lint + test + format:check，外加插件类型检查
-pnpm check
-
-# Prettier 格式化 / 检查
-pnpm format
-pnpm format:check
+pnpm --dir release run test-dev -- --profile=sb4-single-webflux
+pnpm --dir release run test-dev -- --profile=sb4-gateway-webmvc --services=user,system
 ```
 
-## npm 包开发与打包
-
-插件源码位于 `npm/src`：
-
-| 文件 | 职责 |
-| --- | --- |
-| `src/index.ts` | 公开导出 |
-| `src/types.ts` | 公开类型 |
-| `src/config.ts` | 前缀、配置与服务校验 |
-| `src/document.ts` | 文档加载、`x-nextdoc4j` 注入与全局前缀处理 |
-| `src/response.ts` | Express / Fastify / Node 响应处理 |
-| `src/static.ts` | 静态资源挂载 |
-| `src/setup.ts` | 路由注册与 UI 挂载 |
-
-在根目录构建插件：
+完整检查包括 TypeScript、ESLint、Vitest 和 Prettier：
 
 ```bash
-pnpm build:npm
+pnpm --dir nextdoc4j-ui run check
 ```
 
-在本机生成 tgz：
+也可以单独执行：
 
 ```bash
-cd npm
-npm pack --pack-destination <目标目录>
+pnpm --dir nextdoc4j-ui run typecheck
+pnpm --dir nextdoc4j-ui run lint
+pnpm --dir nextdoc4j-ui run test
+pnpm --dir nextdoc4j-ui run format:check
 ```
 
-打包时会执行 `prepack`，确保 `npm/ui` 存在。发布文件由 [`npm/package.json`](npm/package.json) 的 `files` 字段控制：`ui`、`dist`、`images`。
+## 构建和后端同步
 
-本地联调时，如果目标项目使用 `file:./doc4nestjs-2.0.0-beta.1.tgz` 依赖，覆盖 tgz 后需要重新执行 `pnpm add ./doc4nestjs-2.0.0-beta.1.tgz` 才能刷新 integrity。
-
-## 前端与插件的构建衔接
-
-前端不直接发布，它的生产构建产物会被复制成 npm 包的内置 UI：
-
-```text
-web/dist  --copy-ui.mjs-->  npm/ui  --npm pack-->  doc4nestjs-2.0.0.tgz
-```
-
-因此修改前端源码后，需要重新执行：
+只构建 Vite 产物：
 
 ```bash
-pnpm build
+pnpm --dir nextdoc4j-ui run build
 ```
 
-再重新打包 npm 包，最终使用者才能拿到更新后的 UI。
-
-`copy-ui.mjs` 支持通过 `NEXTDOC4J_UI_DIST` 指定其它前端构建目录：
+构建并同步到后端：
 
 ```bash
-NEXTDOC4J_UI_DIST=/path/to/dist pnpm build:ui
+pnpm --dir release run build-ui
 ```
 
-## 品牌替换
+同步过程会：
 
-前端源码中的展示文案包含 `Nextdoc4j v`。复制到 `npm/ui` 时，`patch-ui-brand.mjs` 会递归处理文本资源，将其替换为 `doc4nestjs v`。
+1. 执行前端检查和生产构建；
+2. 清理后端资源目录下旧的 `nextdoc` 静态资源；
+3. 复制新构建的 `assets`、`fonts`、`licenses`；
+4. 将 `dist/index.html` 的资源路径转换为后端使用的 `doc.html`。
 
-支持的文件扩展名：`.js`、`.mjs`、`.cjs`、`.html`、`.css`、`.json`、`.svg`、`.txt`。
+同步后的资源如果属于本次功能变更，应和源码一起提交；`dist`、`node_modules` 和缓存不提交。
 
-## 全局前缀说明
+## 贡献约定
 
-插件直接向底层 HTTP 适配器注册路由，不会自动继承 NestJS 的 `app.setGlobalPrefix()`。应用设置全局前缀时，调用 `Doc4Nestjs` 时应把第三个参数设为相同值：
-
-```ts
-app.setGlobalPrefix('t')
-
-await Doc4Nestjs(
-  app,
-  [{ name: '默认文档', url: '/api-json' }],
-  '/t',
-)
-```
-
-此时 UI 入口为 `/t/doc.html`。插件会在拉取文档时补上全局前缀，并在 UI 挂载路径与全局前缀一致时剥离文档 paths 中的前缀，避免在线调试请求重复拼接。
-
-## 分支与提交
-
-当前开发分支为 `2.x`，远端为：
-
-```text
-origin  https://github.com/jkhuangfu/doc4nestjs.git
-```
-
-推送：
-
-```bash
-git push origin 2.x
-```
-
-## 许可证
-
-[MIT](npm/LICENSE)
+页面级改动优先放在对应的 `features` 目录，跨功能复用的组件放在 `components`，通用逻辑放在 `lib` 或 `utils`。新增行为应同时补充 Vitest 测试。涉及后端资源的改动，请执行 [release README](../release/README.md) 中的打包预览测试。
