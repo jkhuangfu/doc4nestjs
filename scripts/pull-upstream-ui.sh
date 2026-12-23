@@ -19,6 +19,8 @@ AUTO_CLEAN_CACHE=1
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    # 兼容旧调用（如已发布的 workflow）；脚本已不做任何校验，此参数为空操作。
+    --skip-check) ;;
     --source) UPSTREAM_SOURCE="${2:-}"; shift ;;
     --source=*) UPSTREAM_SOURCE="${1#--source=}" ;;
     --github) UPSTREAM_SOURCE=github ;;
@@ -159,7 +161,5 @@ cleanup
 trap - EXIT
 
 echo "*********************************"
-echo "*********************************"
 echo "同步上游 NextDoc4j UI 到 web/ 成功"
-echo "*********************************"
 echo "*********************************"
