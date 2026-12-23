@@ -1849,8 +1849,7 @@ export async function executePostResponsePipeline(
   const toIssue = (outcome: WorkflowStepOutcome): PostResponseIssue => ({
     stepName: previewValue(outcome.name),
     message: previewValue(
-      outcome.message ||
-        (outcome.status === 'mismatch' ? '校验不符合预期' : '未提供异常信息'),
+      outcome.message || (outcome.status === 'mismatch' ? '校验不符合预期' : '未提供异常信息'),
     ),
     expected: outcome.expected,
     actual: outcome.actual,

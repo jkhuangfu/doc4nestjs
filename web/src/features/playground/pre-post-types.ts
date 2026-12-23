@@ -122,12 +122,7 @@ export interface WorkflowStepOutcome {
   actual?: string;
 }
 export type PostResponseStatus =
-  | 'passed'
-  | 'mismatch'
-  | 'error'
-  | 'completed'
-  | 'skipped'
-  | 'cancelled';
+  'passed' | 'mismatch' | 'error' | 'completed' | 'skipped' | 'cancelled';
 export interface PostResponseIssue {
   stepName: string;
   message: string;
