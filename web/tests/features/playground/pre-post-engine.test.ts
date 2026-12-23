@@ -587,10 +587,7 @@ it('does not treat ordinary script error logs as a failed step', async () => {
     },
   );
   expect(onLog).toHaveBeenCalledWith(
-    expect.objectContaining({
-      status: 'log-error',
-      content: expect.stringContaining('普通错误日志'),
-    }),
+    expect.objectContaining({ status: 'log-error', content: expect.stringContaining('普通错误日志') }),
   );
   expect(result).toEqual({ status: 'completed' });
 });
