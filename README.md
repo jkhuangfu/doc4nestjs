@@ -199,17 +199,19 @@ git push origin 2.x
 
 ### 同步上游 NextDoc4j UI
 
-`web/` 通过 `git subtree` 关联 [`NextDoc4j/nextdoc4j`](https://github.com/NextDoc4j/nextdoc4j) 仓库 `master` 分支的 `nextdoc4j-ui` 目录（split 分支 `ui-only`）。后续同步在仓库根目录执行：
+`web/` 通过 `git subtree` 关联 [`NextDoc4j/nextdoc4j`](https://github.com/NextDoc4j/nextdoc4j) 仓库 `master` 分支的 `nextdoc4j-ui` 目录（split 分支 `ui-only`）。后续同步在仓库根目录执行（macOS / Linux / Windows Git Bash 均适用）：
 
-```powershell
-pwsh ./scripts/pull-upstream-ui.ps1
+```bash
+./scripts/pull-upstream-ui.sh
 ```
 
-脚本会自动更新上游缓存、split 出 `ui-only`、执行 `git subtree pull --prefix=web --squash`，并在合并期间备份/恢复本地 `web/.env.development`，最后运行 `pnpm install` 与 `pnpm check`。若只需同步不检查，加 `-SkipCheck`：
+脚本会自动更新上游缓存、split 出 `ui-only`、执行 `git subtree pull --prefix=web --squash`，并在合并期间备份/恢复本地 `web/.env.development`，最后运行 `pnpm install` 与 `pnpm check`。若只需同步不检查，加 `--skip-check`：
 
-```powershell
-pwsh ./scripts/pull-upstream-ui.ps1 -SkipCheck
+```bash
+./scripts/pull-upstream-ui.sh --skip-check
 ```
+
+Windows PowerShell 也可使用等价脚本 `scripts/pull-upstream-ui.ps1`（`pwsh ./scripts/pull-upstream-ui.ps1`）；环境变量 `UPSTREAM_URL`、`UPSTREAM_BRANCH`、`UPSTREAM_DIR` 可覆盖默认上游配置。
 
 同步完成后检查变更并提交：
 
