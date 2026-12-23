@@ -15,6 +15,7 @@ UPSTREAM_SOURCE="${UPSTREAM_SOURCE:-github}"
 UPSTREAM_URL="${UPSTREAM_URL:-}"
 UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-master}"
 UPSTREAM_DIR="${UPSTREAM_DIR:-}"
+AUTO_CLEAN_CACHE=1
 SKIP_CHECK=0
 
 while [ "$#" -gt 0 ]; do
@@ -82,6 +83,8 @@ if [ -z "$UPSTREAM_DIR" ]; then
     cache_suffix="-gitee"
   fi
   UPSTREAM_DIR="$repo_root/.git/nd4j-upstream$cache_suffix"
+else
+  AUTO_CLEAN_CACHE=0
 fi
 
 if [ ! -d .git ]; then
@@ -104,6 +107,9 @@ cleanup() {
       cp -f "$backup_file" "$env_backup"
     fi
     rm -f "$backup_file"
+  fi
+  if [ "$AUTO_CLEAN_CACHE" -eq 1 ] && [ -d "$UPSTREAM_DIR" ]; then
+    rm -rf "$UPSTREAM_DIR"
   fi
 }
 trap cleanup EXIT

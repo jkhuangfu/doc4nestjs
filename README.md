@@ -22,4 +22,4 @@ bash ./scripts/pull-upstream-ui.sh --source github   # 默认
 bash ./scripts/pull-upstream-ui.sh --source gitee    # GitHub 不通时用 Gitee 镜像
 ```
 
-跳过检查加 `--skip-check` / `-SkipCheck`；自定义上游地址、分支、缓存目录用 `UPSTREAM_URL`、`UPSTREAM_BRANCH`、`UPSTREAM_DIR` 或对应 `-UpstreamUrl`、`-UpstreamBranch`、`-UpstreamDir` 参数。
+同步结束后脚本会自动删除默认的上游临时缓存；加 `--skip-check` 可跳过 `pnpm install` 与 `pnpm check`。需要保留缓存或自定义上游地址、分支时，可用 `UPSTREAM_URL`、`UPSTREAM_BRANCH`、`UPSTREAM_DIR` 覆盖。
