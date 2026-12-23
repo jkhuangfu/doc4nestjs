@@ -2,8 +2,9 @@
 
 [![NPM version](https://img.shields.io/npm/v/doc4nestjs?style=for-the-badge)](https://www.npmjs.com/package/doc4nestjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/blob/2.x/npm/LICENSE) [![GitHub issues](https://img.shields.io/github/issues/jkhuangfu/doc4nestjs?style=for-the-badge)](https://github.com/jkhuangfu/doc4nestjs/issues)
 
-> [中文](#中文文档) | [English](#english)
+> [中文](#zh) | [English](#en)
 
+<a id="zh"></a>
 ## 中文文档
 
 NestJS 的 Swagger UI 增强工具，支持 Express、Fastify 和 @nestjs/platform-node（NodeAdapter）适配器，提供功能强大的 API 文档界面。接入后访问 `/doc.html` 即可查看接口文档、浏览实体模型、在线调试接口、配置全局认证与参数，并导出离线文档。感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的 Web UI。
@@ -236,10 +237,11 @@ await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
 - `brand.logo`：页面 Logo，可使用 URL 或 data URI。
 - `brand.footerText`：页脚文本，支持 Markdown 风格的 HTTP 链接。
 
-> [中文](#中文文档) | [English](#english)
+> [中文](#zh) | [English](#en)
 
 ---
 
+<a id="en"></a>
 ## English
 
 Enhanced Swagger UI for NestJS, supporting Express, Fastify and @nestjs/platform-node (NodeAdapter) adapters. It provides a powerful API documentation UI. Thanks to [@NextDoc4j](https://github.com/NextDoc4j) for the open-source Web UI.
@@ -470,4 +472,4 @@ await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
 - `brand.logo`: logo URL or data URI.
 - `brand.footerText`: footer text with Markdown-style HTTP links.
 
-> [中文](#中文文档) | [English](#english)
+> [中文](#zh) | [English](#en)
