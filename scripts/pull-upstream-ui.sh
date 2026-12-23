@@ -119,7 +119,11 @@ if [ ! -d "$UPSTREAM_DIR/.git" ]; then
   if [ -e "$UPSTREAM_DIR" ]; then
     rm -rf "$UPSTREAM_DIR"
   fi
-  if ! git clone --progress "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
+  # 只取最新一次提交（--squash 同步不需要上游完整历史），避免 subtree split 重放全部历史。
+  if ! git clone --progress --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
+        --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR" &&
+     ! git clone --progress --depth=1 --single-branch --branch "$UPSTREAM_BRANCH" \
+        "$UPSTREAM_URL" "$UPSTREAM_DIR"; then
     echo "Hint: if GitHub is unreachable, try --source gitee." >&2
     exit 1
   fi
@@ -162,4 +166,3 @@ fi
 echo "*********************************"
 echo "同步上游 NextDoc4j UI 到 web/ 成功"
 echo "*********************************"
-
