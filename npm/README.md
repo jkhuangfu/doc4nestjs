@@ -73,8 +73,23 @@ Doc4Nestjs(app, services, prefix?, options?)
 | `brand`        | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚”                                      |
 | `extensions`   | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档            |
 | `globalPrefix` | NestJS 全局前缀，默认自动读取 `app.setGlobalPrefix()` 的值；自动读取失败时可手动指定 |
+| `auth`         | 访问鉴权开关与密码配置，详见下方“访问鉴权”                                           |
 
 若第三个参数已设为全局前缀值（如 `/t`），插件会自动读取该前缀：拉取文档时补上前缀，并剥离文档 paths 中的前缀，避免在线调试请求重复拼接（如 `/t/t/xxx`）。只有自动读取失败时才需要显式传 `options.globalPrefix`。
+
+#### 访问鉴权
+
+开启后，访问 `/doc.html`（以及 UI 静态资源、API 文档接口）会重定向到 `auth/doclogin.html`，输入正确密码才可进入：
+
+```ts
+await Doc4Nestjs(app, services, '/', {
+  auth: { password: 'your-password' },
+})
+```
+
+也可以只传 `auth: true`，密码从环境变量 `NEXTDOC4J_AUTH_PASSWORD`（或 `DOC4NESTJS_AUTH_PASSWORD`）读取；不传 `auth` 或传 `false` 则不启用鉴权。`auth` 对象另支持 `enabled`、`cookieName`（默认 `doc4nestjs_auth`）、`maxAge`（秒，默认 `43200`）。密码校验通过后签发 HttpOnly 会话 Cookie，后续访问无需重复输入。
+
+登录凭证是服务端内存中的随机会话令牌（保存在 `auth.sessions`），以 `HttpOnly; SameSite=Lax` Cookie 下发；服务重启或超过 `maxAge` 后自动失效。退出登录访问 `/doclogout.html`（或 `/doc.html?action=logout`），会注销服务端会话、清除 Cookie 并跳转到带「已安全退出」提示的登录页。
 
 #### 直接生成文档
 

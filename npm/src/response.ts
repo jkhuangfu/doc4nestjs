@@ -6,7 +6,7 @@
  * @param name - 响应头名称 / Header name
  * @param value - 响应头值 / Header value
  */
-function setHeader(res: any, name: string, value: string): void {
+export function setHeader(res: any, name: string, value: string): void {
   if (typeof res.setHeader === 'function') res.setHeader(name, value)
   else if (typeof res.header === 'function') res.header(name, value)
 }
@@ -113,4 +113,19 @@ export function sendHtml(res: any, html: string, adapterType: string): void {
   const response =
     typeof res.type === 'function' ? res.type(adapterType === 'fastify' ? 'text/html; charset=utf-8' : 'html') : res
   send(response, html, 'text/html; charset=utf-8')
+}
+
+/**
+ * 跨 Express / Fastify / Node 发送重定向响应。
+ * Sends a redirect response across Express / Fastify / Node.
+ *
+ * @param res - HTTP 响应对象 / HTTP response object
+ * @param location - 目标地址 / Redirect target location
+ * @param code - 状态码，默认 302 / Status code, defaults to 302
+ */
+export function redirect(res: any, location: string, code = 302): void {
+  const target = status(res, code)
+  setHeader(target, 'Location', location)
+  setHeader(target, 'Cache-Control', 'no-store')
+  send(target, '', 'text/plain; charset=utf-8')
 }

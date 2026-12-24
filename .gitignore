@@ -1,4 +1,6 @@
 .codeartsdoer
 .security
 **/node_modules/
-/web/dist
+npm/dist
+npm/ui
+web/dist

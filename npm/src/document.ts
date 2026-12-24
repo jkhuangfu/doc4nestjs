@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { origin } from './config'
+import { isAuthenticated, type AuthConfig } from './auth'
 import { absoluteUrl, isObject, requestTimeoutMs } from './shared'
 import type { OpenApiDocument, Service, SetupOptions } from './types'
 
@@ -56,12 +57,16 @@ function mergeConfig(document: OpenApiDocument, options: SetupOptions): OpenApiD
  * @returns 拉取到的 OpenAPI 文档 / Fetched OpenAPI document
  * @throws 当 fetch 缺失、HTTP 失败或请求超时时 / When fetch is missing, HTTP fails, or the request times out
  */
-async function fetchDocument(url: string, name: string): Promise<OpenApiDocument> {
+async function fetchDocument(url: string, name: string, auth?: AuthConfig, req?: any): Promise<OpenApiDocument> {
   if (typeof fetch !== 'function') throw new Error('Global fetch is required for url services (Node 18+)')
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), requestTimeoutMs)
   try {
-    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal })
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    if (auth && req && isAuthenticated(req, auth)) {
+      headers.Cookie = String(req?.headers?.cookie || '')
+    }
+    const response = await fetch(url, { headers, signal: controller.signal })
     if (!response.ok) throw new Error(`Failed to load ${name}: HTTP ${response.status}`)
     return (await response.json()) as OpenApiDocument
   } catch (error) {
@@ -141,6 +146,7 @@ export async function getDocument(
   options: SetupOptions,
   request?: any,
   globalPrefix = '',
+  auth?: AuthConfig,
 ): Promise<OpenApiDocument> {
   let document: OpenApiDocument
   if (service.document) {
@@ -151,7 +157,7 @@ export async function getDocument(
     const url = absoluteUrl.test(rawUrl)
       ? rawUrl
       : new URL(withGlobalPrefix(rawUrl, globalPrefix), origin(request)).href
-    document = await fetchDocument(url, service.name)
+    document = await fetchDocument(url, service.name, auth, request)
   }
   if (!isObject(document)) throw new Error(`Service ${service.name} did not return an OpenAPI document`)
   return mergeConfig(document, options)

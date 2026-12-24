@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { createAuthGuard, normalizeAuth, wrapFastifyReply, type AuthConfig } from './auth'
 import { normalizeOptions, normalizePrefix, resolveUiRoot, validateServices } from './config'
 import { getDocument, stripGlobalPrefixFromPaths } from './document'
 import { fail, json, sendHtml, withTitle } from './response'
@@ -29,6 +30,50 @@ function readGlobalPrefix(app: INestApplication): string {
 }
 
 /**
+ * 为文档入口、API 文档与静态资源装配鉴权中间件。
+ * Attaches the authentication guard to the docs entry, API docs and static assets.
+ */
+function attachAuth(
+  auth: AuthConfig,
+  type: string,
+  server: any,
+  uiPrefix: string,
+  staticPrefix: string,
+  title?: string,
+): void {
+  const matchesUi = (url: string): boolean => {
+    const pathname = url.split('?')[0]
+    return pathname === staticPrefix || pathname.startsWith(`${staticPrefix}/`) || pathname.startsWith(uiPrefix)
+  }
+  const guard = createAuthGuard(auth, uiPrefix, title)
+  if (type === 'fastify') {
+    if (typeof server.addHook !== 'function') {
+      throw new TypeError('FastifyAdapter requires server.addHook() for authentication')
+    }
+    server.addHook('onRequest', async (request: any, reply: any) => {
+      const raw = request.raw || request
+      const url = String(raw.url || request.url || '')
+      if (!matchesUi(url)) return
+      const { res, sent } = wrapFastifyReply(reply)
+      guard(raw, res, () => {})
+      if (sent()) return reply
+    })
+  } else {
+    if (typeof server.use !== 'function') {
+      throw new TypeError('HTTP adapter requires server.use() for authentication')
+    }
+    server.use((req: any, res: any, next: () => void) => {
+      const url = String(req?.url || req?.originalUrl || '')
+      if (!matchesUi(url)) {
+        next()
+        return
+      }
+      guard(req, res, next)
+    })
+  }
+}
+
+/**
  *
  * @param app - Nest 应用实例 / Nest application instance
  * @param services - UI 中展示的文档；第一个为主文档 / Documents shown in the UI; the first one is the main document
@@ -51,6 +96,7 @@ export async function nextdoc4jSetup(
   if (!app || typeof app.getHttpAdapter !== 'function') throw new TypeError('app must be a NestJS application')
   const list = validateServices(services)
   const opts = normalizeOptions(options)
+  const auth = normalizeAuth(opts.auth)
   const uiPrefix = normalizePrefix(prefix)
   const apiPrefix = `${uiPrefix}v3/api-docs`
   const configUrl = `${apiPrefix}/swagger-config`
@@ -67,19 +113,21 @@ export async function nextdoc4jSetup(
     throw new Error(`HTTP adapter "${type}" does not support route registration`)
   }
 
-  let entryHtml: Promise<string> | undefined
   const getEntryHtml = () => {
-    entryHtml ??= readFile(resolve(uiRoot, 'index.html'), 'utf8').then((html) => withTitle(html, opts.title))
-    return entryHtml
+    return readFile(resolve(uiRoot, 'index.html'), 'utf8').then((html) => withTitle(html, opts.title))
   }
 
   const sendDocument = async (service: Service, req: any, res: any) => {
     try {
-      const document = await getDocument(service, opts, req, globalPrefix)
+      const document = await getDocument(service, opts, req, globalPrefix, auth.config)
       json(res, stripGlobalPrefixFromPaths(document, globalPrefix, uiPrefix))
     } catch (error) {
       fail(res, error)
     }
+  }
+
+  if (auth.enabled && auth.config) {
+    attachAuth(auth.config, type, server, uiPrefix, staticPrefix, opts.title)
   }
 
   server.get(apiPrefix, (req: any, res: any) => sendDocument(list[0], req, res))

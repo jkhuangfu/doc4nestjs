@@ -32,7 +32,8 @@
   "files": [
     "/ui",
     "/dist",
-    "/images"
+    "/images",
+    "/auth"
   ],
   "peerDependencies": {
     "@nestjs/common": "*",

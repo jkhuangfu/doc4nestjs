@@ -1,5 +1,5 @@
-import { existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { existsSync, statSync } from 'node:fs'
 import { absoluteUrl, anyScheme, isObject } from './shared'
 import type { Service, SetupOptions } from './types'
 
@@ -41,6 +41,9 @@ export function normalizeOptions(options: SetupOptions): SetupOptions {
   if (options.brand !== undefined && !isObject(options.brand)) throw new TypeError('options.brand must be an object')
   if (options.extensions !== undefined && !isObject(options.extensions)) {
     throw new TypeError('options.extensions must be an object')
+  }
+  if (options.auth !== undefined && typeof options.auth !== 'boolean' && !isObject(options.auth)) {
+    throw new TypeError('options.auth must be a boolean or an object')
   }
   return options
 }
