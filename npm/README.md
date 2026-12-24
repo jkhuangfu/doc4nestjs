@@ -62,15 +62,17 @@ Doc4Nestjs(app, services, options?)
 
 - **第 3 个参数 `options`（可选）**：UI 与文档扩展配置，常用字段如下：
 
-| 字段              | 用途                                                                                                             |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `title`           | 浏览器标签页标题                                                                                                 |
-| `brand`           | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚”                                                                  |
-| `extensions`      | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档                                        |
-| `useGlobalPrefix` | 是否采用 `app.setGlobalPrefix()` 的全局前缀作为 UI 挂载与文档处理前缀，默认 `true`；传 `false` 时 UI 挂在 `/` 下 |
-| `auth`            | 访问鉴权开关与密码配置，详见下方“访问鉴权”                                                                       |
+| 字段              | 用途                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `title`           | 浏览器标签页标题                                                                                                                |
+| `brand`           | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚”                                                                                 |
+| `extensions`      | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档                                                       |
+| `useGlobalPrefix` | 是否采用 `app.setGlobalPrefix()` 的全局前缀作为 UI 挂载与文档处理前缀，默认 `false`；**应与 `SwaggerModule.setup()` 的 `useGlobalPrefix` 保持一致** |
+| `auth`            | 访问鉴权开关与密码配置，详见下方“访问鉴权”                                                                                       |
 
-插件会读取 `app.setGlobalPrefix()` 的值（如 `/prefix`），据此将 UI 挂在 `/prefix/doc.html`，并在拉取文档时补上前缀、剥离文档 paths 中的前缀，避免在线调试请求重复拼接（如 `/prefix/prefix/xxx`）。传 `useGlobalPrefix: false` 可脱离全局前缀，UI 挂在 `/doc.html` 且不做前缀拼接/剥离。
+传 `useGlobalPrefix: true` 时，插件读取 `app.setGlobalPrefix()` 的值（如 `/prefix`），据此将 UI 挂在 `/prefix/doc.html`，并在拉取文档时补上前缀、剥离文档 paths 中的前缀，避免在线调试请求重复拼接（如 `/prefix/prefix/xxx`）。默认 `false` 时 UI 挂在 `/doc.html`，不做前缀拼接/剥离。
+
+> ⚠️ `useGlobalPrefix` 必须与 `SwaggerModule.setup()` 中传入的 `useGlobalPrefix` 保持一致，否则 UI 挂载路径与 Swagger 实际暴露的文档地址会不匹配。
 
 #### 访问鉴权
 
@@ -116,17 +118,16 @@ bootstrap()
 
 启动后访问 [http://127.0.0.1:3000/doc.html](http://127.0.0.1:3000/doc.html)。
 
-若应用设置了全局前缀，无需额外配置，插件会自动采用：
+若应用设置了全局前缀，并在 `SwaggerModule.setup()` 中启用了 `useGlobalPrefix: true`，插件需同步传 `useGlobalPrefix: true`：
 
 ```ts
 app.setGlobalPrefix('t')
-// Swagger 通过 useGlobalPrefix: true 暴露 JSON
 SwaggerModule.setup('api', app, document, { useGlobalPrefix: true })
 
-await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }])
+await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }], { useGlobalPrefix: true })
 ```
 
-此时文档入口为 `/prefix/doc.html`，插件会自动处理文档拉取与调试地址的全局前缀。若希望 UI 仍在 `/doc.html`，传 `{ useGlobalPrefix: false }`。
+此时文档入口为 `/t/doc.html`，插件会自动处理文档拉取与调试地址的全局前缀。若 `SwaggerModule.setup()` 未传 `useGlobalPrefix: true`（例如 `SwaggerModule.setup('api', app, document, { useGlobalPrefix: false })`），则 `Doc4Nestjs` 不传 `useGlobalPrefix`（默认 `false`），UI 仍在 `/doc.html`，不做前缀拼接/剥离。
 
 #### 复用已有的 Swagger JSON
 
@@ -304,15 +305,17 @@ The first item is the main document; all items appear in the group list. Provide
 
 - **3rd parameter `options` (optional)**: UI and document extension settings. Common fields:
 
-| Field             | Purpose                                                                                                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `title`           | Browser tab title                                                                                                       |
-| `brand`           | Displayed title, logo and footer text; see "Branding and footer" below                                                  |
-| `extensions`      | Custom values injected into the OpenAPI `x-nextdoc4j` extension, such as `markdown` documents                           |
-| `useGlobalPrefix` | Whether to adopt the NestJS global prefix as the UI mount and document prefix, default `true`; `false` mounts UI at `/` |
-| `auth`            | Access authentication settings, see "Access authentication" below                                                       |
+| Field             | Purpose                                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `title`           | Browser tab title                                                                                                          |
+| `brand`           | Displayed title, logo and footer text; see "Branding and footer" below                                                     |
+| `extensions`      | Custom values injected into the OpenAPI `x-nextdoc4j` extension, such as `markdown` documents                              |
+| `useGlobalPrefix` | Whether to adopt the NestJS global prefix as the UI mount and document prefix, default `false`; **must match `SwaggerModule.setup()`'s `useGlobalPrefix`** |
+| `auth`            | Access authentication settings, see "Access authentication" below                                                          |
 
-The plugin reads `app.setGlobalPrefix()` (such as `/prefix`), mounts the UI at `/prefix/doc.html`, applies the prefix when fetching documents and strips it from document paths, preventing duplicated debug request paths such as `/prefix/prefix/xxx`. Pass `useGlobalPrefix: false` to mount the UI at `/doc.html` without prefix rewriting.
+When `useGlobalPrefix: true`, the plugin reads `app.setGlobalPrefix()` (such as `/prefix`), mounts the UI at `/prefix/doc.html`, applies the prefix when fetching documents and strips it from document paths, preventing duplicated debug request paths such as `/prefix/prefix/xxx`. By default (`false`), the UI mounts at `/doc.html` without prefix rewriting.
+
+> ⚠️ Keep `useGlobalPrefix` in sync with the `useGlobalPrefix` passed to `SwaggerModule.setup()`; a mismatch makes the UI mount path diverge from the actual Swagger document URL.
 
 #### Generate a document in the app
 
@@ -344,17 +347,16 @@ bootstrap()
 
 Open [http://127.0.0.1:3000/doc.html](http://127.0.0.1:3000/doc.html).
 
-If the app uses a global prefix, no extra configuration is needed:
+If the app uses a global prefix and exposes Swagger JSON with `useGlobalPrefix: true`, pass `useGlobalPrefix: true` to `Doc4Nestjs` as well:
 
 ```ts
 app.setGlobalPrefix('t')
-// Expose Swagger JSON with useGlobalPrefix: true
 SwaggerModule.setup('api', app, document, { useGlobalPrefix: true })
 
-await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }])
+await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }], { useGlobalPrefix: true })
 ```
 
-The UI entry is now `/prefix/doc.html`, and the plugin automatically handles the global prefix for document fetching and debug URLs. Pass `{ useGlobalPrefix: false }` to keep the UI at `/doc.html`.
+The UI entry is now `/t/doc.html`, and the plugin automatically handles the global prefix for document fetching and debug URLs. With `SwaggerModule.setup('api', app, document, { useGlobalPrefix: false })` (or omitted), leave `useGlobalPrefix` unset (`false`) so the UI stays at `/doc.html`.
 
 #### Reuse an existing Swagger JSON
 

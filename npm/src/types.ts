@@ -41,10 +41,11 @@ export interface SetupOptions {
   /** 访问鉴权配置；传 true 时从环境变量读取密码 / Auth config; `true` reads the password from env */
   auth?: AuthOptions | boolean
   /**
-   * 是否采用 `app.setGlobalPrefix()` 设置的全局前缀作为 UI 默认挂载前缀与文档处理前缀。
-   * 默认 `true`；设为 `false` 时 UI 挂在 `/` 下，且不拼接/剥离全局前缀。
-   * Whether to adopt the NestJS global prefix as the default UI mount prefix and for document path handling.
-   * Defaults to `true`; when `false`, UI mounts at `/` without prefix rewriting.
+   * 是否采用 `app.setGlobalPrefix()` 设置的全局前缀作为 UI 挂载与文档处理前缀。
+   * 默认 `false`；应与 `SwaggerModule.setup()` 的 `useGlobalPrefix` 保持一致。
+   * 设为 `true` 时 UI 挂在全局前缀下，并拼接/剥离文档路径前缀；设为 `false` 时 UI 挂在 `/` 下。
+   * Whether to adopt the NestJS global prefix as the UI mount prefix and for document path handling.
+   * Defaults to `false`; keep it in sync with `SwaggerModule.setup()`'s `useGlobalPrefix`.
    */
   useGlobalPrefix?: boolean
 }

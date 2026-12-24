@@ -95,7 +95,7 @@ export async function nextdoc4jSetup(
   const list = validateServices(services)
   const opts = normalizeOptions(options)
   const auth = normalizeAuth(opts.auth)
-  const useGlobalPrefix = opts.useGlobalPrefix ?? true
+  const useGlobalPrefix = opts.useGlobalPrefix ?? false
   const globalPrefix = useGlobalPrefix ? readGlobalPrefix(app) : ''
   const uiPrefix = normalizePrefix(useGlobalPrefix && globalPrefix ? globalPrefix : '/')
   const apiPrefix = `${uiPrefix}v3/api-docs`
