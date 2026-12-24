@@ -33,10 +33,13 @@ export function normalizePrefix(prefix: unknown): string {
  */
 export function normalizeOptions(options: SetupOptions): SetupOptions {
   if (!isObject(options)) throw new TypeError('options must be an object')
-  for (const key of ['title', 'version', 'globalPrefix'] as const) {
+  for (const key of ['title', 'version'] as const) {
     if (options[key] !== undefined && typeof options[key] !== 'string') {
       throw new TypeError(`options.${key} must be a string`)
     }
+  }
+  if (options.useGlobalPrefix !== undefined && typeof options.useGlobalPrefix !== 'boolean') {
+    throw new TypeError('options.useGlobalPrefix must be a boolean')
   }
   if (options.brand !== undefined && !isObject(options.brand)) throw new TypeError('options.brand must be an object')
   if (options.extensions !== undefined && !isObject(options.extensions)) {

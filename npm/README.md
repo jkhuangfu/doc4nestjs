@@ -8,7 +8,6 @@
 
 NestJS 的 Swagger UI 增强工具，支持 Express、Fastify 和 @nestjs/platform-node（NodeAdapter）适配器，提供功能强大的 API 文档界面。接入后访问 `/doc.html` 即可查看接口文档、浏览实体模型、在线调试接口、配置全局认证与参数，并导出离线文档。感谢 [@NextDoc4j](https://github.com/NextDoc4j) 开源提供的 Web UI。
 
-
 ### 📦 安装
 
 ```bash
@@ -47,7 +46,7 @@ npm install @nestjs/platform-node
 #### 参数说明
 
 ```ts
-Doc4Nestjs(app, services, prefix?, options?)
+Doc4Nestjs(app, services, options?)
 ```
 
 - **第 1 个参数 `app`**：NestJS 应用实例，即 `NestFactory.create()` 返回的 `app`，需支持 Express、Fastify 或 `@nestjs/platform-node` 适配器。
@@ -61,28 +60,24 @@ Doc4Nestjs(app, services, prefix?, options?)
 
 第一项为主文档，所有项都会出现在分组列表中。`document` 和 `url` 至少提供其一；若需分组切换，建议同时提供 `url`。
 
-- **第 3 个参数 `prefix`（可选）**：UI 的挂载路径，默认 `/`。首尾的 `/` 会自动补齐。
+- **第 3 个参数 `options`（可选）**：UI 与文档扩展配置，常用字段如下：
 
-  > 插件直接注册到底层 HTTP 适配器，不会自动继承 `app.setGlobalPrefix()` 的全局前缀。因此当应用设置了 `app.setGlobalPrefix("t")` 时，这里应传同一个值 `/t`，使 UI（`/t/doc.html`）与全局前缀保持一致。
+| 字段              | 用途                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `title`           | 浏览器标签页标题                                                                                                 |
+| `brand`           | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚”                                                                  |
+| `extensions`      | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档                                        |
+| `useGlobalPrefix` | 是否采用 `app.setGlobalPrefix()` 的全局前缀作为 UI 挂载与文档处理前缀，默认 `true`；传 `false` 时 UI 挂在 `/` 下 |
+| `auth`            | 访问鉴权开关与密码配置，详见下方“访问鉴权”                                                                       |
 
-- **第 4 个参数 `options`（可选）**：UI 与文档扩展配置，常用字段如下：
-
-| 字段           | 用途                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------ |
-| `title`        | 浏览器标签页标题                                                                     |
-| `brand`        | 页面标题、Logo 与页脚文本，详见下方“品牌与页脚”                                      |
-| `extensions`   | 写入 OpenAPI `x-nextdoc4j` 扩展的自定义配置，例如 `markdown` 补充说明文档            |
-| `globalPrefix` | NestJS 全局前缀，默认自动读取 `app.setGlobalPrefix()` 的值；自动读取失败时可手动指定 |
-| `auth`         | 访问鉴权开关与密码配置，详见下方“访问鉴权”                                           |
-
-若第三个参数已设为全局前缀值（如 `/t`），插件会自动读取该前缀：拉取文档时补上前缀，并剥离文档 paths 中的前缀，避免在线调试请求重复拼接（如 `/t/t/xxx`）。只有自动读取失败时才需要显式传 `options.globalPrefix`。
+插件会读取 `app.setGlobalPrefix()` 的值（如 `/prefix`），据此将 UI 挂在 `/prefix/doc.html`，并在拉取文档时补上前缀、剥离文档 paths 中的前缀，避免在线调试请求重复拼接（如 `/prefix/prefix/xxx`）。传 `useGlobalPrefix: false` 可脱离全局前缀，UI 挂在 `/doc.html` 且不做前缀拼接/剥离。
 
 #### 访问鉴权
 
 开启后，访问 `/doc.html`（以及 UI 静态资源、API 文档接口）会重定向到 `auth/doclogin.html`，输入正确密码才可进入：
 
 ```ts
-await Doc4Nestjs(app, services, '/', {
+await Doc4Nestjs(app, services, {
   auth: { password: 'your-password' },
 })
 ```
@@ -111,7 +106,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config)
 
-  await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/')
+  await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }])
 
   await app.listen(3000)
 }
@@ -121,17 +116,17 @@ bootstrap()
 
 启动后访问 [http://127.0.0.1:3000/doc.html](http://127.0.0.1:3000/doc.html)。
 
-若应用设置了全局前缀，第三个参数传入相同的值即可：
+若应用设置了全局前缀，无需额外配置，插件会自动采用：
 
 ```ts
 app.setGlobalPrefix('t')
 // Swagger 通过 useGlobalPrefix: true 暴露 JSON
 SwaggerModule.setup('api', app, document, { useGlobalPrefix: true })
 
-await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }], '/t')
+await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }])
 ```
 
-此时文档入口为 `/t/doc.html`，插件会自动处理文档拉取与调试地址的全局前缀。
+此时文档入口为 `/prefix/doc.html`，插件会自动处理文档拉取与调试地址的全局前缀。若希望 UI 仍在 `/doc.html`，传 `{ useGlobalPrefix: false }`。
 
 #### 复用已有的 Swagger JSON
 
@@ -142,7 +137,7 @@ SwaggerModule.setup('api', app, document, {
   jsonDocumentUrl: 'api-json',
 })
 
-await Doc4Nestjs(app, [{ name: '默认文档', url: '/api-json' }], '/')
+await Doc4Nestjs(app, [{ name: '默认文档', url: '/api-json' }])
 ```
 
 `url` 建议使用以 `/` 开头的根相对路径，例如 `/api-json`；它同时作为分组路由片段，不要省略。
@@ -152,14 +147,10 @@ await Doc4Nestjs(app, [{ name: '默认文档', url: '/api-json' }], '/')
 第一个服务作为主文档，所有服务都会出现在分组列表中：
 
 ```ts
-await Doc4Nestjs(
-  app,
-  [
-    { name: '用户服务', url: '/api-json' },
-    { name: '订单服务', url: '/api1-json' },
-  ],
-  '/',
-)
+await Doc4Nestjs(app, [
+  { name: '用户服务', url: '/api-json' },
+  { name: '订单服务', url: '/api1-json' },
+])
 ```
 
 打开页面后，可在左侧“接口文档”中切换“全部接口”、标签分组以及各个服务。
@@ -216,7 +207,7 @@ await Doc4Nestjs(
 如果文档包含 `x-nextdoc4j.markdown`，顶部会出现“其它文档”入口，用于查看补充说明文档：
 
 ```ts
-await Doc4Nestjs(app, services, '/', {
+await Doc4Nestjs(app, services, {
   extensions: {
     markdown: [
       {
@@ -236,7 +227,7 @@ await Doc4Nestjs(app, services, '/', {
 通过 `brand` 配置页面标题、Logo 和页脚文本：
 
 ```ts
-await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
+await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], {
   title: 'API 文档',
   brand: {
     title: 'Cats API',
@@ -258,7 +249,6 @@ await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
 ## English
 
 Enhanced Swagger UI for NestJS, supporting Express, Fastify and @nestjs/platform-node (NodeAdapter) adapters. It provides a powerful API documentation UI. Thanks to [@NextDoc4j](https://github.com/NextDoc4j) for the open-source Web UI.
-
 
 ### 📦 Installation
 
@@ -298,7 +288,7 @@ When using Fastify, make sure `@fastify/static` matches the Fastify version:
 #### Parameters
 
 ```ts
-Doc4Nestjs(app, services, prefix?, options?)
+Doc4Nestjs(app, services, options?)
 ```
 
 - **1st parameter `app`**: the NestJS application instance returned by `NestFactory.create()`, using the Express, Fastify or `@nestjs/platform-node` adapter.
@@ -312,20 +302,17 @@ Doc4Nestjs(app, services, prefix?, options?)
 
 The first item is the main document; all items appear in the group list. Provide at least one of `document` or `url`; include `url` when group switching is needed.
 
-- **3rd parameter `prefix` (optional)**: the UI mount path, default `/`. Leading and trailing `/` are added automatically.
+- **3rd parameter `options` (optional)**: UI and document extension settings. Common fields:
 
-  > The plugin registers routes directly on the underlying HTTP adapter and does not inherit the NestJS global prefix automatically. Therefore, when the app uses `app.setGlobalPrefix("t")`, pass the same value `/t` here so the UI (`/t/doc.html`) stays aligned with the global prefix.
+| Field             | Purpose                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `title`           | Browser tab title                                                                                                       |
+| `brand`           | Displayed title, logo and footer text; see "Branding and footer" below                                                  |
+| `extensions`      | Custom values injected into the OpenAPI `x-nextdoc4j` extension, such as `markdown` documents                           |
+| `useGlobalPrefix` | Whether to adopt the NestJS global prefix as the UI mount and document prefix, default `true`; `false` mounts UI at `/` |
+| `auth`            | Access authentication settings, see "Access authentication" below                                                       |
 
-- **4th parameter `options` (optional)**: UI and document extension settings. Common fields:
-
-| Field          | Purpose                                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `title`        | Browser tab title                                                                                                  |
-| `brand`        | Displayed title, logo and footer text; see "Branding and footer" below                                             |
-| `extensions`   | Custom values injected into the OpenAPI `x-nextdoc4j` extension, such as `markdown` documents                      |
-| `globalPrefix` | NestJS global prefix; read automatically from `app.setGlobalPrefix()`. Set manually only when auto-detection fails |
-
-When the third parameter is set to the global prefix value (such as `/t`), the plugin reads the prefix automatically: it applies the prefix when fetching documents and strips it from document paths, preventing duplicated debug request paths such as `/t/t/xxx`. Pass `options.globalPrefix` only if auto-detection fails.
+The plugin reads `app.setGlobalPrefix()` (such as `/prefix`), mounts the UI at `/prefix/doc.html`, applies the prefix when fetching documents and strips it from document paths, preventing duplicated debug request paths such as `/prefix/prefix/xxx`. Pass `useGlobalPrefix: false` to mount the UI at `/doc.html` without prefix rewriting.
 
 #### Generate a document in the app
 
@@ -347,7 +334,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config)
 
-  await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/')
+  await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }])
 
   await app.listen(3000)
 }
@@ -357,17 +344,17 @@ bootstrap()
 
 Open [http://127.0.0.1:3000/doc.html](http://127.0.0.1:3000/doc.html).
 
-If the app uses a global prefix, pass the same value as the third parameter:
+If the app uses a global prefix, no extra configuration is needed:
 
 ```ts
 app.setGlobalPrefix('t')
 // Expose Swagger JSON with useGlobalPrefix: true
 SwaggerModule.setup('api', app, document, { useGlobalPrefix: true })
 
-await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }], '/t')
+await Doc4Nestjs(app, [{ name: 'Cats API', url: '/api-json' }])
 ```
 
-The UI entry is now `/t/doc.html`, and the plugin automatically handles the global prefix for document fetching and debug URLs.
+The UI entry is now `/prefix/doc.html`, and the plugin automatically handles the global prefix for document fetching and debug URLs. Pass `{ useGlobalPrefix: false }` to keep the UI at `/doc.html`.
 
 #### Reuse an existing Swagger JSON
 
@@ -378,7 +365,7 @@ SwaggerModule.setup('api', app, document, {
   jsonDocumentUrl: 'api-json',
 })
 
-await Doc4Nestjs(app, [{ name: 'Default', url: '/api-json' }], '/')
+await Doc4Nestjs(app, [{ name: 'Default', url: '/api-json' }])
 ```
 
 Use a root-relative `url` such as `/api-json`; it is also used as the group route segment.
@@ -388,14 +375,10 @@ Use a root-relative `url` such as `/api-json`; it is also used as the group rout
 The first service is the main document; all services appear in the group list:
 
 ```ts
-await Doc4Nestjs(
-  app,
-  [
-    { name: 'User Service', url: '/api-json' },
-    { name: 'Order Service', url: '/api1-json' },
-  ],
-  '/',
-)
+await Doc4Nestjs(app, [
+  { name: 'User Service', url: '/api-json' },
+  { name: 'Order Service', url: '/api1-json' },
+])
 ```
 
 Use the left sidebar to switch between all operations, tag groups and individual services.
@@ -414,7 +397,7 @@ The operation page shows the navigation tree, request parameters, live response 
 
 #### Home
 
-The home page shows the document title, version, OpenAPI version and server URL, plus operation/model/tag counts and HTTP method distribution, with quick actions for:
+The home page shows the document title, version, OpenAPI version and server URL, plus operation/model/prefixag counts and HTTP method distribution, with quick actions for:
 
 - API documentation
 - Entity models
@@ -452,7 +435,7 @@ Export by scope to Word (`.docx`), PDF (`.pdf`), Markdown (`.md`), HTML (`.html`
 If the document contains `x-nextdoc4j.markdown`, an "Other documents" entry appears:
 
 ```ts
-await Doc4Nestjs(app, services, '/', {
+await Doc4Nestjs(app, services, {
   extensions: {
     markdown: [
       {
@@ -470,7 +453,7 @@ The top-right settings panel controls theme, tab restoration, menu expansion, gr
 ### 🎨 Branding and footer
 
 ```ts
-await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], '/', {
+await Doc4Nestjs(app, [{ name: 'Cats API', document, url: '/cats' }], {
   title: 'API Documentation',
   brand: {
     title: 'Cats API',

@@ -77,12 +77,11 @@ function attachAuth(
  *
  * @param app - Nest 应用实例 / Nest application instance
  * @param services - UI 中展示的文档；第一个为主文档 / Documents shown in the UI; the first one is the main document
- * @param prefix - UI 挂载路径，默认 `/` / UI mount path, `/` by default
  * @param options - 浏览器标题与 `x-nextdoc4j` 配置 / Browser title and `x-nextdoc4j` config
  *
  * @example
  * ```ts
- * await nextdoc4jSetup(app, [{ name: 'API', document: documentFactory }], '/docs', {
+ * await nextdoc4jSetup(app, [{ name: 'API', document: documentFactory }], {
  *   brand: { footerText: 'Copyright © 2027 版权所有' },
  * })
  * ```
@@ -90,19 +89,19 @@ function attachAuth(
 export async function nextdoc4jSetup(
   app: INestApplication,
   services: readonly Service[],
-  prefix = '/',
   options: SetupOptions = {},
 ): Promise<void> {
   if (!app || typeof app.getHttpAdapter !== 'function') throw new TypeError('app must be a NestJS application')
   const list = validateServices(services)
   const opts = normalizeOptions(options)
   const auth = normalizeAuth(opts.auth)
-  const uiPrefix = normalizePrefix(prefix)
+  const useGlobalPrefix = opts.useGlobalPrefix ?? true
+  const globalPrefix = useGlobalPrefix ? readGlobalPrefix(app) : ''
+  const uiPrefix = normalizePrefix(useGlobalPrefix && globalPrefix ? globalPrefix : '/')
   const apiPrefix = `${uiPrefix}v3/api-docs`
   const configUrl = `${apiPrefix}/swagger-config`
   const staticPrefix = uiPrefix === '/' ? '' : uiPrefix.slice(0, -1)
   const uiRoot = resolveUiRoot()
-  const globalPrefix = opts.globalPrefix ?? readGlobalPrefix(app)
   const adapter = app.getHttpAdapter() as any
   if (typeof adapter?.getType !== 'function' || typeof adapter?.getInstance !== 'function') {
     throw new TypeError('app.getHttpAdapter() returned an invalid adapter')

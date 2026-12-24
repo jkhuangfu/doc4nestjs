@@ -41,10 +41,12 @@ export interface SetupOptions {
   /** 访问鉴权配置；传 true 时从环境变量读取密码 / Auth config; `true` reads the password from env */
   auth?: AuthOptions | boolean
   /**
-   * NestJS 全局前缀（setGlobalPrefix）。
-   * 默认自动从 app 读取；自动读取失败时可手动指定。
+   * 是否采用 `app.setGlobalPrefix()` 设置的全局前缀作为 UI 默认挂载前缀与文档处理前缀。
+   * 默认 `true`；设为 `false` 时 UI 挂在 `/` 下，且不拼接/剥离全局前缀。
+   * Whether to adopt the NestJS global prefix as the default UI mount prefix and for document path handling.
+   * Defaults to `true`; when `false`, UI mounts at `/` without prefix rewriting.
    */
-  globalPrefix?: string
+  useGlobalPrefix?: boolean
 }
 
 /** Aliases kept for compatibility with the original package API. */
